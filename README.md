@@ -1,19 +1,115 @@
-# React + Vite
+# StyleOne — AI-Powered Full Stack E-Commerce
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+StyleOne is a full-stack e-commerce application that combines online shopping with AI-powered product discovery and user authentication.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Product browsing and category filtering
+- AI-powered fashion search using Groq AI
+- Product search through REST APIs
+- Dynamic product details
+- Shopping cart management
+- User registration and login
+- JWT-based authentication
+- Password hashing using bcrypt
+- Persistent login state
+- Responsive user interface
+- Contact and About pages
 
-## React Compiler
+## Technology Stack
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+### Frontend
+- React.js
+- JavaScript (ES6+)
+- React Router
+- Context API
+- HTML5 and CSS3
+- Vite
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+### Backend
+- Node.js
+- Express.js
+- SQLite
+- JSON Web Tokens (JWT)
+- bcrypt
 
-## Expanding the Oxlint configuration
+### External APIs
+- Groq AI
+- Fake Store API
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Application Architecture
+
+React Frontend → Express REST API → SQLite Database
+
+The Express backend also communicates with Groq AI and the Fake Store API for intelligent product discovery.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /api/signup | Register a user |
+| POST | /api/login | Authenticate a user |
+| GET | /api/profile | Protected user profile |
+| GET | /api/products | Fetch and search products |
+| POST | /api/ai/search | AI-powered product search |
+
+## Authentication Workflow
+
+1. Users register with a username, email and password.
+2. Passwords are hashed using bcrypt.
+3. User details are stored in SQLite.
+4. Login credentials are verified by the backend.
+5. A JWT is generated after successful authentication.
+6. React Context manages the authentication state.
+
+## Getting Started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/manojtech12/styleOne.git
+cd styleOne
+npm install
+```
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Open another terminal and start the backend:
+
+```bash
+cd server
+npm install
+node server.js
+```
+
+Create a `.env` file inside the server folder with the required environment variables:
+
+```env
+GROQ_API_KEY=your_api_key
+AI_MODEL=your_model_name
+JWT_SECRET=your_generated_secret
+```
+
+## Learning Outcomes
+
+- Full-stack application development
+- REST API design and integration
+- React state management
+- Database operations
+- User authentication
+- AI API integration
+- Git and GitHub version control
+
+## Project Status
+
+Functional portfolio project built to demonstrate full-stack development skills. The contact form is a frontend demonstration.
+
+## Author
+
+Manoj
+
+GitHub: https://github.com/manojtech12
