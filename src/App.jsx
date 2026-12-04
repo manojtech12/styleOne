@@ -5,45 +5,53 @@ import Nav from './nav.jsx';
 import About from './about.jsx';
 import ProductDetails from './productdetails.jsx';
 import Shop from './carosel.jsx';
+import Signup from './signup.jsx';
+import Login from './Login.jsx';
+import Cart from './cart.jsx';
+import Contact from "./contact.jsx";
 
-import Cart from './cart.jsx'
 import { CartProvider } from './cartcontext';
+import { AuthProvider } from './AuthContext.jsx';
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 function App() {
   return (
-    <CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <BrowserRouter>
+          <Nav />
 
-      <BrowserRouter>
-        <Nav />
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <main>
+                  <Shop />
+                  <ShopItems />
+                  <Accessories />
+                </main>
+              }
+            />
 
-        <Routes>
+            <Route path="/about" element={<About />} />
 
-          <Route
-            path="/"
-            element={
-              <main>
-                <Shop />
-                <ShopItems />
-                <Accessories />
-              </main>
-            }
-          />
+            <Route path="/shop" element={<ShopItems />} />
 
-          <Route path="/about" element={<About />} />
+             <Route path="/contact" element={<Contact />} />
 
-          <Route path="/shop" element={<ShopItems />} />
+            <Route path="/cart" element={<Cart />} />
 
-          <Route path="/cart" element={<Cart />} />
+            <Route path="/product/:id" element={<ProductDetails />} />
 
-          <Route path="/product/:id" element={<ProductDetails />} />
+            <Route path="/signup" element={<Signup />} />
 
-        </Routes>
+            <Route path="/login" element={<Login />} />
 
-      </BrowserRouter>
-
-    </CartProvider>
+          </Routes>
+        </BrowserRouter>
+      </CartProvider>
+    </AuthProvider>
   );
 }
 

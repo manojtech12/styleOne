@@ -1,9 +1,8 @@
 
 import { useState, useEffect } from "react";
 import "./shop.css";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import AISearch from "./AIsearch.jsx";
-import { useSearchParams } from "react-router-dom";
 
 export default function ShopItems() {
   const [products, setProducts] = useState([]);
@@ -15,28 +14,52 @@ export default function ShopItems() {
   const [error, setError] = useState("");
   const [searchError, setSearchError] = useState("");
 
-  const[searchfilter,setsearchfilter]=useSearchParams()
-  const typeFilter = searchfilter.get("type")
+  const [searchfilter, setsearchfilter] = useSearchParams();
 
+  const typeFilter = searchfilter.get("type");
+  const search = searchfilter.get("search") || "";
 
-  // Fetch products from FakeStore API
+  // Fetch products using Express
   useEffect(() => {
-    fetch("https://fakestoreapi.com/products")
-      .then((res) => {
-        if (!res.ok) {
+    let cancelled = false;
+
+    async function fetchProducts() {
+      setLoading(true);
+      setError("");
+      setFilteredProducts(null);
+      setSearchError("");
+
+      try {
+        const response = await fetch(
+          `http://localhost:5000/api/products?search=${encodeURIComponent(search)}`
+        );
+
+        if (!response.ok) {
           throw new Error("Failed to fetch products");
         }
-        return res.json();
-      })
-      .then((data) => {
-        setProducts(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, []);
+
+        const data = await response.json();
+
+        if (!cancelled) {
+          setProducts(data);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchProducts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [search]);
 
   // AI-powered product filtering
   async function handleAISearch(prompt) {
@@ -63,19 +86,15 @@ export default function ShopItems() {
 
       const filters = await response.json();
 
-      console.log("AI Filters:", filters);
-
       const results = products.filter((product) => {
-        // Check product category
         const categoryMatch =
           !filters.category ||
           product.category.toLowerCase() ===
             filters.category.toLowerCase();
 
-        // Convert USD price to INR (approximation)
+        // Approximate USD to INR conversion
         const priceINR = product.price * 85;
 
-        // Check maximum budget
         const priceMatch =
           filters.maxPriceINR == null ||
           priceINR <= filters.maxPriceINR;
@@ -99,6 +118,26 @@ export default function ShopItems() {
     setSearchError("");
   }
 
+  // Update category without removing navbar search
+  function changeCategory(type) {
+    const params = new URLSearchParams(searchfilter);
+
+    if (type) {
+      params.set("type", type);
+    } else {
+      params.delete("type");
+    }
+
+    setsearchfilter(params);
+  }
+
+  // Clear navbar search
+  function clearSearch() {
+    const params = new URLSearchParams(searchfilter);
+    params.delete("search");
+    setsearchfilter(params);
+  }
+
   if (loading) {
     return <h2 className="status">Loading products...</h2>;
   }
@@ -106,11 +145,15 @@ export default function ShopItems() {
   if (error) {
     return <h2 className="status">{error}</h2>;
   }
-const baseProducts = filteredProducts ?? products;
 
-const displayedProducts = typeFilter
-  ? baseProducts.filter((product) => product.category === typeFilter)
-  : baseProducts;
+  const baseProducts = filteredProducts ?? products;
+
+  const displayedProducts = typeFilter
+    ? baseProducts.filter(
+        (product) => product.category === typeFilter
+      )
+    : baseProducts;
+
   return (
     <div className="shop-page">
 
@@ -119,30 +162,45 @@ const displayedProducts = typeFilter
         <p>Discover your perfect style with StyleOne.</p>
       </div>
 
+      {/* Navbar search results */}
+      {search && (
+        <div>
+          <h3>Search results for: {search}</h3>
+          <button
+            type="button"
+            onClick={clearSearch}
+            className="shop-button"
+          >
+            Clear Search
+          </button>
+        </div>
+      )}
+
       {/* AI Fashion Search */}
       <AISearch onSearch={handleAISearch} />
 
-     <div className="filter-buttons">
-  <button onClick={() => setsearchfilter({})}>
-    All
-  </button>
+      {/* Category Filters */}
+      <div className="filter-buttons">
+        <button onClick={() => changeCategory(null)}>
+          All
+        </button>
 
-  <button onClick={() =>  setsearchfilter({ type: "men's clothing" })}>
-    Men
-  </button>
+        <button onClick={() => changeCategory("men's clothing")}>
+          Men
+        </button>
 
-  <button onClick={() => setsearchfilter({ type: "women's clothing" })}>
-    Women
-  </button>
+        <button onClick={() => changeCategory("women's clothing")}>
+          Women
+        </button>
 
-  <button onClick={() =>  setsearchfilter({ type: "electronics" })}>
-    Electronics
-  </button>
+        <button onClick={() => changeCategory("electronics")}>
+          Electronics
+        </button>
 
-  <button onClick={() =>  setsearchfilter({ type: "jewelery" })}>
-    Jewellery
-  </button>
-</div>
+        <button onClick={() => changeCategory("jewelery")}>
+          Jewellery
+        </button>
+      </div>
 
       {searching && (
         <p className="status">
@@ -151,9 +209,7 @@ const displayedProducts = typeFilter
       )}
 
       {searchError && (
-        <p className="status">
-          {searchError}
-        </p>
+        <p className="status">{searchError}</p>
       )}
 
       {filteredProducts !== null && (
@@ -166,7 +222,7 @@ const displayedProducts = typeFilter
         </button>
       )}
 
-      {/* Products */}
+      {/* Product Grid */}
       {displayedProducts.length === 0 ? (
         <p className="status">
           No matching products found. Try another preference.

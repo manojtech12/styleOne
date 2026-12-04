@@ -505,5 +505,75 @@ header {
   .nav-icons button {
     transition: none;
   }
+  
+}
+@media (prefers-reduced-motion: reduce) {
+    .info-menu a,
+    .info-menu a::after,
+    .menu-icons a,
+    .menu-icons button {
+        transition: none;
+    }
+}
+
+/* Navbar icons */
+
+.menu-icons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.menu-icons a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #30291f;
+    font-size: 14px;
+}
+
+.menu-icons button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #30291f;
+    font-size: 16px;
+}
+
+/* Logged-in user */
+
+.user-menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.user-menu button {
+    background: #30291f;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.user-menu button:hover {
+    background: #8b7659;
+}
+
+/* Search input */
+
+.menu-icons input {
+    padding: 10px 14px;
+    border: 1px solid #d5cbbd;
+    border-radius: 5px;
+    outline: none;
+    width: 180px;
+    background: white;
 }
   
